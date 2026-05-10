@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="おうちのお仕事">
+<title>おうちのお仕事</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  background: #F9F6F1;
+  min-height: 100vh;
+  padding-bottom: 120px;
+}
+.header {
+  background: #fff;
+  padding: 52px 20px 0;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 14px;
+}
+.title { font-size: 22px; font-weight: 700; color: #2D2D2D; letter-spacing: -0.5px; }
+.subtitle { font-size: 12px; color: #999; margin-top: 2px; }
+.reset-btn {
+  background: none; border: 1.5px solid #ddd; border-radius: 20px;
+  padding: 6px 14px; font-size: 13px; color: #888;
+  cursor: pointer; font-family: inherit; white-space: nowrap;
+}
+.mode-tabs { display: flex; border-bottom: 2px solid #F0EDE8; }
+.mode-tab {
+  flex: 1; padding: 12px 0; font-size: 14px; font-weight: 600;
+  color: #BBB; background: none; border: none; cursor: pointer;
+  font-family: inherit; border-bottom: 2.5px solid transparent;
+  margin-bottom: -2px; transition: color 0.2s;
+}
+.mode-tab.active { color: #E8956D; border-bottom-color: #E8956D; }
+.mode-tab.active.blue { color: #5C9BD6; border-bottom-color: #5C9BD6; }
+.progress-wrap { background: #fff; padding: 14px 20px 12px; border-bottom: 1px solid #F0EDE8; }
+.progress-bar-wrap { height: 8px; background: #EEE; border-radius: 8px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 8px; transition: width 0.4s ease; }
+.progress-fill.daily { background: linear-gradient(90deg, #E8956D, #E86D8F); }
+.progress-fill.daily.complete { background: linear-gradient(90deg, #6DE8B4, #6DB4E8); }
+.progress-fill.ohsouji { background: linear-gradient(90deg, #5C9BD6, #7048E8); }
+.progress-text { font-size: 13px; color: #888; margin-top: 6px; display: flex; align-items: center; gap: 8px; }
+.perfect-badge { border-radius: 12px; padding: 2px 10px; font-size: 12px; font-weight: 600; display: none; }
+.cat-tabs {
+  display: flex; gap: 8px; padding: 12px 16px;
+  overflow-x: auto; background: #fff;
+  border-bottom: 1px solid #F0EDE8; -webkit-overflow-scrolling: touch;
+}
+.cat-tab {
+  flex-shrink: 0; padding: 6px 14px; border-radius: 20px;
+  border: 1.5px solid #E8E4DF; background: transparent;
+  font-size: 13px; color: #888; cursor: pointer; font-family: inherit;
+}
+.cat-tab.active { background: #FFF8F5; border-color: #E8956D; color: #E8956D; font-weight: 600; }
+.list { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.empty { text-align: center; color: #CCC; padding: 40px; font-size: 14px; }
+.task-card {
+  background: #fff; border-radius: 14px; padding: 14px 14px 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.05); cursor: pointer;
+  transition: opacity 0.2s; border-left: 4px solid #ccc;
+}
+.task-card.done { opacity: 0.5; }
+.checkbox {
+  width: 24px; height: 24px; border-radius: 8px; border: 2px solid #ccc;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: background 0.2s;
+  font-size: 14px; font-weight: 700; color: #fff;
+}
+.task-body { flex: 1; min-width: 0; }
+.task-text { font-size: 15px; color: #2D2D2D; font-weight: 500; line-height: 1.4; }
+.task-text.done { text-decoration: line-through; color: #aaa; }
+.task-meta { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+.cat-badge { font-size: 11px; border-radius: 8px; padding: 2px 8px; font-weight: 600; }
+.freq-badge { font-size: 11px; background: #F5F5F5; color: #999; border-radius: 8px; padding: 2px 8px; }
+.done-date { font-size: 11px; color: #5C9BD6; border-radius: 8px; padding: 2px 8px; background: #EEF5FF; }
+.delete-btn { background: none; border: none; color: #CCC; font-size: 20px; cursor: pointer; padding: 0 4px; line-height: 1; flex-shrink: 0; }
+.section-header {
+  padding: 16px 16px 6px; font-size: 13px; font-weight: 700;
+  color: #5C9BD6; letter-spacing: 0.3px;
+  display: flex; align-items: center; gap: 6px;
+}
+.ohsouji-item { padding: 0 16px 10px; }
+.add-panel {
+  position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+  padding: 20px 20px 40px; box-shadow: 0 -4px 24px rgba(0,0,0,0.10);
+  display: none; flex-direction: column; gap: 12px;
+  border-radius: 20px 20px 0 0; z-index: 200;
+}
+.add-panel.show { display: flex; }
+.add-input {
+  border: 1.5px solid #E8E4DF; border-radius: 12px;
+  padding: 12px 16px; font-size: 16px; font-family: inherit;
+  outline: none; color: #2D2D2D; background: #FAFAF8; width: 100%;
+}
+.add-row { display: flex; gap: 10px; }
+.add-select {
+  flex: 1; border: 1.5px solid #E8E4DF; border-radius: 12px;
+  padding: 10px 12px; font-size: 14px; font-family: inherit;
+  background: #FAFAF8; color: #444;
+}
+.cancel-btn {
+  flex: 1; border: 1.5px solid #E8E4DF; border-radius: 14px;
+  padding: 13px; font-size: 15px; background: none; color: #999;
+  cursor: pointer; font-family: inherit;
+}
+.confirm-btn {
+  flex: 2; border: none; border-radius: 14px; padding: 13px;
+  font-size: 15px; font-weight: 700;
+  background: linear-gradient(135deg, #E8956D, #E86D8F);
+  color: #fff; cursor: pointer; font-family: inherit;
+}
+.confirm-btn.blue { background: linear-gradient(135deg, #5C9BD6, #7048E8); }
+.fab {
+  position: fixed; bottom: 28px; right: 24px;
+  width: 58px; height: 58px; border-radius: 50%;
+  color: #fff; font-size: 28px; border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; z-index: 100;
+}
+.fab.daily { background: linear-gradient(135deg, #E8956D, #E86D8F); box-shadow: 0 4px 20px rgba(232,109,143,0.4); }
+.fab.blue { background: linear-gradient(135deg, #5C9BD6, #7048E8); box-shadow: 0 4px 20px rgba(92,155,214,0.4); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="title" id="mainTitle">おうちのお仕事</div>
+      <div class="subtitle" id="mainSubtitle">毎日の家事チェックリスト</div>
+    </div>
+    <button class="reset-btn" id="resetBtn" onclick="handleReset()">リセット</button>
+  </div>
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="dailyTab" onclick="switchMode('daily')">🧹 毎日の家事</button>
+    <button class="mode-tab" id="ohsoujiTab" onclick="switchMode('ohsouji')">✨ 年間大掃除</button>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar-wrap">
+    <div class="progress-fill daily" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="progress-text">
+    <span id="progressText">0 / 0 完了</span>
+    <span class="perfect-badge" id="perfectBadge"></span>
+  </div>
+</div>
+
+<div class="cat-tabs" id="catTabs">
+  <button class="cat-tab active" onclick="filterCat('all',this)">すべて</button>
+  <button class="cat-tab" onclick="filterCat('kitchen',this)">🍳</button>
+  <button class="cat-tab" onclick="filterCat('living',this)">🛋️</button>
+  <button class="cat-tab" onclick="filterCat('bath',this)">🚿</button>
+  <button class="cat-tab" onclick="filterCat('laundry',this)">👕</button>
+  <button class="cat-tab" onclick="filterCat('outdoor',this)">🌿</button>
+  <button class="cat-tab" onclick="filterCat('other',this)">📋</button>
+</div>
+
+<div class="list" id="taskList"></div>
+
+<div class="add-panel" id="addPanel">
+  <input class="add-input" id="newTaskText" placeholder="家事の内容を入力…" onkeydown="if(event.key==='Enter')addTask()">
+  <div class="add-row">
+    <select class="add-select" id="newCat">
+      <option value="kitchen">🍳 キッチン</option>
+      <option value="living">🛋️ リビング</option>
+      <option value="bath">🚿 お風呂・トイレ</option>
+      <option value="laundry">👕 洗濯</option>
+      <option value="outdoor">🌿 玄関・外</option>
+      <option value="other">📋 その他</option>
+    </select>
+    <select class="add-select" id="newFreq">
+      <option>毎日</option><option>週1</option><option>週2〜3</option><option>月1</option>
+    </select>
+  </div>
+  <div class="add-row">
+    <button class="cancel-btn" onclick="closeAdd()">キャンセル</button>
+    <button class="confirm-btn" onclick="addTask()">追加する</button>
+  </div>
+</div>
+
+<div class="add-panel" id="addOhsoujiPanel">
+  <input class="add-input" id="newOhText" placeholder="大掃除の項目を入力…" onkeydown="if(event.key==='Enter')addOhsouji()">
+  <div class="add-row">
+    <select class="add-select" id="newOhCat">
+      <option value="kitchen">🍳 キッチン</option>
+      <option value="window">🪟 窓・外</option>
+      <option value="bath">🚿 お風呂・トイレ</option>
+      <option value="living">🛋️ リビング</option>
+      <option value="storage">📦 収納</option>
+      <option value="other">📋 その他</option>
+    </select>
+  </div>
+  <div class="add-row">
+    <button class="cancel-btn" onclick="closeOhAdd()">キャンセル</button>
+    <button class="confirm-btn blue" onclick="addOhsouji()">追加する</button>
+  </div>
+</div>
+
+<button class="fab daily" id="fab" onclick="handleFab()">＋</button>
+
+<script>
+const CATS = {
+  kitchen:{label:'キッチン',icon:'🍳',color:'#E8956D'},
+  living:{label:'リビング',icon:'🛋️',color:'#6DB4E8'},
+  bath:{label:'お風呂・トイレ',icon:'🚿',color:'#6DE8B4'},
+  laundry:{label:'洗濯',icon:'👕',color:'#B46DE8'},
+  outdoor:{label:'玄関・外',icon:'🌿',color:'#E8D16D'},
+  other:{label:'その他',icon:'📋',color:'#E86D8F'},
+};
+const OH_CATS = {
+  kitchen:{label:'キッチン',icon:'🍳',color:'#E8956D'},
+  window:{label:'窓・外',icon:'🪟',color:'#5C9BD6'},
+  bath:{label:'お風呂・トイレ',icon:'🚿',color:'#6DE8B4'},
+  living:{label:'リビング',icon:'🛋️',color:'#6DB4E8'},
+  storage:{label:'収納',icon:'📦',color:'#B46DE8'},
+  other:{label:'その他',icon:'📋',color:'#E86D8F'},
+};
+
+let tasks = JSON.parse(localStorage.getItem('chores')) || [
+  {id:1,text:'食器を洗う',cat:'kitchen',freq:'毎日',done:false},
+  {id:2,text:'コンロ周りを拭く',cat:'kitchen',freq:'毎日',done:false},
+  {id:3,text:'冷蔵庫を整理する',cat:'kitchen',freq:'週1',done:false},
+  {id:4,text:'掃除機をかける',cat:'living',freq:'毎日',done:false},
+  {id:5,text:'テーブルを拭く',cat:'living',freq:'毎日',done:false},
+  {id:6,text:'ゴミをまとめる',cat:'living',freq:'週2〜3',done:false},
+  {id:7,text:'お風呂を洗う',cat:'bath',freq:'毎日',done:false},
+  {id:8,text:'トイレを掃除する',cat:'bath',freq:'週2〜3',done:false},
+  {id:9,text:'洗濯機を回す',cat:'laundry',freq:'毎日',done:false},
+  {id:10,text:'洗濯物を干す',cat:'laundry',freq:'毎日',done:false},
+  {id:11,text:'洗濯物をたたむ',cat:'laundry',freq:'毎日',done:false},
+  {id:12,text:'玄関を掃く',cat:'outdoor',freq:'週1',done:false},
+];
+
+let ohsouji = JSON.parse(localStorage.getItem('ohsouji')) || [
+  {id:'o1',text:'換気扇の掃除',cat:'kitchen',done:false,doneDate:''},
+  {id:'o2',text:'冷蔵庫の中を丸洗い',cat:'kitchen',done:false,doneDate:''},
+  {id:'o3',text:'電子レンジの中を掃除',cat:'kitchen',done:false,doneDate:''},
+  {id:'o4',text:'シンクの排水口掃除',cat:'kitchen',done:false,doneDate:''},
+  {id:'o5',text:'食器棚の整理・拭き掃除',cat:'kitchen',done:false,doneDate:''},
+  {id:'o6',text:'窓ガラス拭き（室内）',cat:'window',done:false,doneDate:''},
+  {id:'o7',text:'窓ガラス拭き（室外）',cat:'window',done:false,doneDate:''},
+  {id:'o8',text:'網戸の掃除',cat:'window',done:false,doneDate:''},
+  {id:'o9',text:'ベランダ・バルコニー掃除',cat:'window',done:false,doneDate:''},
+  {id:'o10',text:'玄関ドアの拭き掃除',cat:'window',done:false,doneDate:''},
+  {id:'o11',text:'浴槽エプロンの掃除',cat:'bath',done:false,doneDate:''},
+  {id:'o12',text:'お風呂の換気扇フィルター',cat:'bath',done:false,doneDate:''},
+  {id:'o13',text:'カビ取り（お風呂）',cat:'bath',done:false,doneDate:''},
+  {id:'o14',text:'トイレタンクの掃除',cat:'bath',done:false,doneDate:''},
+  {id:'o15',text:'エアコンフィルター掃除',cat:'living',done:false,doneDate:''},
+  {id:'o16',text:'照明器具の掃除',cat:'living',done:false,doneDate:''},
+  {id:'o17',text:'家具の裏・下の掃除',cat:'living',done:false,doneDate:''},
+  {id:'o18',text:'カーテンの洗濯',cat:'living',done:false,doneDate:''},
+  {id:'o19',text:'布団干し・洗濯',cat:'living',done:false,doneDate:''},
+  {id:'o20',text:'クローゼットの整理',cat:'storage',done:false,doneDate:''},
+  {id:'o21',text:'押し入れの整理',cat:'storage',done:false,doneDate:''},
+  {id:'o22',text:'靴箱の整理・掃除',cat:'storage',done:false,doneDate:''},
+  {id:'o23',text:'不用品の処分・断捨離',cat:'storage',done:false,doneDate:''},
+];
+
+let mode = 'daily';
+let currentCat = 'all';
+let nextId = 200;
+let nextOhId = 300;
+
+function save() { localStorage.setItem('chores', JSON.stringify(tasks)); }
+function saveOh() { localStorage.setItem('ohsouji', JSON.stringify(ohsouji)); }
+
+function switchMode(m) {
+  mode = m;
+  closeAdd(); closeOhAdd();
+  const fab = document.getElementById('fab');
+  const catTabs = document.getElementById('catTabs');
+  const dt = document.getElementById('dailyTab');
+  const ot = document.getElementById('ohsoujiTab');
+  if (m === 'daily') {
+    dt.className = 'mode-tab active';
+    ot.className = 'mode-tab';
+    fab.className = 'fab daily';
+    catTabs.style.display = 'flex';
+    document.getElementById('mainTitle').textContent = 'おうちのお仕事';
+    document.getElementById('mainSubtitle').textContent = '毎日の家事チェックリスト';
+    document.getElementById('resetBtn').textContent = 'リセット';
+    renderDaily();
+  } else {
+    dt.className = 'mode-tab';
+    ot.className = 'mode-tab active blue';
+    fab.className = 'fab blue';
+    catTabs.style.display = 'none';
+    document.getElementById('mainTitle').textContent = '年間大掃除リスト';
+    document.getElementById('mainSubtitle').textContent = '1年かけて少しずつ進める';
+    document.getElementById('resetBtn').textContent = '年間リセット';
+    renderOhsouji();
+  }
+}
+
+function updateProgress(done, total, type) {
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const fill = document.getElementById('progressFill');
+  fill.style.width = pct + '%';
+  fill.className = 'progress-fill ' + (type === 'daily' ? (pct === 100 ? 'daily complete' : 'daily') : 'ohsouji');
+  document.getElementById('progressText').textContent = done + ' / ' + total + (type === 'ohsouji' ? ' 完了（今年 ' + pct + '%）' : ' 完了');
+  const badge = document.getElementById('perfectBadge');
+  if (pct === 100 && total > 0) {
+    badge.style.display = 'inline';
+    badge.textContent = type === 'daily' ? '🎉 完璧！' : '🎊 全完了！';
+    badge.style.background = type === 'daily' ? '#E8F9F2' : '#EEF5FF';
+    badge.style.color = type === 'daily' ? '#2DA870' : '#5C9BD6';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// DAILY
+function getFiltered() {
+  return currentCat === 'all' ? tasks : tasks.filter(t => t.cat === currentCat);
+}
+function renderDaily() {
+  const filtered = getFiltered();
+  updateProgress(filtered.filter(t => t.done).length, filtered.length, 'daily');
+  const list = document.getElementById('taskList');
+  if (!filtered.length) { list.innerHTML = '<div class="empty">タスクがありません</div>'; return; }
+  list.innerHTML = filtered.map(t => {
+    const c = CATS[t.cat] || CATS.other;
+    return `<div class="task-card${t.done?' done':''}" style="border-left-color:${c.color}" onclick="toggleTask(${t.id})">
+      <div class="checkbox" style="border-color:${c.color};background:${t.done?c.color:'transparent'}">${t.done?'✓':''}</div>
+      <div class="task-body">
+        <div class="task-text${t.done?' done':''}">${t.text}</div>
+        <div class="task-meta">
+          <span class="cat-badge" style="background:${c.color}22;color:${c.color}">${c.icon} ${c.label}</span>
+          <span class="freq-badge">${t.freq||''}</span>
+        </div>
+      </div>
+      <button class="delete-btn" onclick="event.stopPropagation();deleteTask(${t.id})">×</button>
+    </div>`;
+  }).join('');
+}
+function toggleTask(id) { tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t); save(); renderDaily(); }
+function deleteTask(id) { tasks=tasks.filter(t=>t.id!==id); save(); renderDaily(); }
+function filterCat(cat,btn) {
+  currentCat=cat;
+  document.querySelectorAll('.cat-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDaily();
+}
+
+// OHSOUJI
+function renderOhsouji() {
+  updateProgress(ohsouji.filter(t=>t.done).length, ohsouji.length, 'ohsouji');
+  const list = document.getElementById('taskList');
+  const catOrder = ['kitchen','window','bath','living','storage','other'];
+  let html = '';
+  catOrder.forEach(key => {
+    const items = ohsouji.filter(t=>t.cat===key);
+    if (!items.length) return;
+    const c = OH_CATS[key]||OH_CATS.other;
+    const catDone = items.filter(t=>t.done).length;
+    html += `<div class="section-header">${c.icon} ${c.label} <span style="font-size:11px;color:#aaa;font-weight:400;">${catDone}/${items.length}</span></div>`;
+    items.forEach(t => {
+      html += `<div class="ohsouji-item">
+        <div class="task-card${t.done?' done':''}" style="border-left-color:${c.color}" onclick="toggleOh('${t.id}')">
+          <div class="checkbox" style="border-color:${c.color};background:${t.done?c.color:'transparent'}">${t.done?'✓':''}</div>
+          <div class="task-body">
+            <div class="task-text${t.done?' done':''}">${t.text}</div>
+            ${t.doneDate?`<div class="task-meta"><span class="done-date">✅ ${t.doneDate}に完了</span></div>`:''}
+          </div>
+          <button class="delete-btn" onclick="event.stopPropagation();deleteOh('${t.id}')">×</button>
+        </div>
+      </div>`;
+    });
+  });
+  list.innerHTML = html || '<div class="empty">タスクがありません</div>';
+}
+function toggleOh(id) {
+  ohsouji=ohsouji.map(t=>{
+    if(t.id!==id) return t;
+    const done=!t.done;
+    return {...t,done,doneDate:done?new Date().toLocaleDateString('ja-JP'):''};
+  });
+  saveOh(); renderOhsouji();
+}
+function deleteOh(id) { ohsouji=ohsouji.filter(t=>t.id!==id); saveOh(); renderOhsouji(); }
+
+// RESET
+function handleReset() {
+  if(mode==='daily') {
+    tasks=tasks.map(t=>({...t,done:false})); save(); renderDaily();
+  } else {
+    if(confirm('今年の大掃除記録をすべてリセットしますか？')) {
+      ohsouji=ohsouji.map(t=>({...t,done:false,doneDate:''})); saveOh(); renderOhsouji();
+    }
+  }
+}
+
+// FAB
+function handleFab() { mode==='daily'?openAdd():openOhAdd(); }
+function openAdd() { document.getElementById('addPanel').classList.add('show'); document.getElementById('fab').style.display='none'; document.getElementById('newTaskText').focus(); }
+function closeAdd() { document.getElementById('addPanel').classList.remove('show'); document.getElementById('fab').style.display='flex'; document.getElementById('newTaskText').value=''; }
+function addTask() {
+  const text=document.getElementById('newTaskText').value.trim();
+  if(!text) return;
+  tasks.push({id:nextId++,text,cat:document.getElementById('newCat').value,freq:document.getElementById('newFreq').value,done:false});
+  save(); renderDaily(); closeAdd();
+}
+function openOhAdd() { document.getElementById('addOhsoujiPanel').classList.add('show'); document.getElementById('fab').style.display='none'; document.getElementById('newOhText').focus(); }
+function closeOhAdd() { document.getElementById('addOhsoujiPanel').classList.remove('show'); document.getElementById('fab').style.display='flex'; document.getElementById('newOhText').value=''; }
+function addOhsouji() {
+  const text=document.getElementById('newOhText').value.trim();
+  if(!text) return;
+  ohsouji.push({id:'u'+nextOhId++,text,cat:document.getElementById('newOhCat').value,done:false,doneDate:''});
+  saveOh(); renderOhsouji(); closeOhAdd();
+}
+
+renderDaily();
+</script>
+</body>
+</html>
